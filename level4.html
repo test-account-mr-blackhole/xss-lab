@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <title>Level 4</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <div id="nav"></div>
+    <div id="header"></div>
+
+    <!-- Form, encoded result, and the raw hidden sink are all written via document.write. -->
+    <div class="meta" id="hiddenNote"></div>
+
+    <div id="solved"></div>
+    <div id="footer"></div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const lang = getLang();
+    applyDirection(lang);
+    const ui = t(lang);
+    const lvl = LEVELS[3];
+    document.title = lvl.title[lang];
+
+    renderLevelNav(document.getElementById("nav"), lvl.path, lang);
+    renderLevelHeader(document.getElementById("header"), lvl, lang);
+
+    const params = new URLSearchParams(location.search);
+    const q = params.get("q") || "";
+
+    // Safe sink: HTML-encoded before being placed in the visible input/box.
+    const encoded = q.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    document.write(
+      '<form>' +
+        '<input type="hidden" name="lang" value="' + lang + '">' +
+        '<input type="text" name="q" placeholder="' + ui.search_placeholder + '" value="' + encoded + '">' +
+        '<button type="submit">' + ui.btn_search + '</button>' +
+      '</form>'
+    );
+    document.write(
+      '<div class="result-box">' + ui.encoded_result + ' ' + encoded + '</div>'
+    );
+
+    // --- VULNERABLE: the *second*, hidden sink reflects q completely raw. ---
+    document.write(
+      '<input type="text" data-last-search="' + q + '" style="display:none">'
+    );
+
+    document.getElementById("hiddenNote").textContent = ui.hidden_note;
+
+    const lowered = q.toLowerCase();
+    const solved =
+      q.includes('"') &&
+      (lowered.includes("onmouseover") || lowered.includes("onfocus") || lowered.includes("autofocus"));
+    renderSolvedBanner(document.getElementById("solved"), lang, solved);
+    renderFooter(document.getElementById("footer"), lang);
+  </script>
+</body>
+</html>

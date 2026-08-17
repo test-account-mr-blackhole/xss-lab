@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <title>Reflected XSS Training Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <div id="nav"></div>
+    <div class="meta" id="desc"></div>
+    <div id="cards" style="margin-top:20px"></div>
+    <div id="footer"></div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const lang = getLang();
+    applyDirection(lang);
+    document.title = t(lang).home_title;
+
+    renderHomeNav(document.getElementById("nav"), lang);
+    document.getElementById("desc").textContent = t(lang).home_desc;
+    renderLevelCards(document.getElementById("cards"), lang);
+    renderFooter(document.getElementById("footer"), lang);
+  </script>
+</body>
+</html>

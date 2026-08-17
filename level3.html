@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <title>Level 3</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <div id="nav"></div>
+    <div id="header"></div>
+
+    <form id="commentForm">
+      <input type="hidden" id="langInput" name="lang">
+      <input type="text" id="qInput" name="q">
+      <button type="submit" id="submitBtn"></button>
+    </form>
+
+    <!-- Filtered reflection is written here via document.write. -->
+
+    <div id="solved"></div>
+    <div id="footer"></div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const lang = getLang();
+    applyDirection(lang);
+    const ui = t(lang);
+    const lvl = LEVELS[2];
+    document.title = lvl.title[lang];
+
+    renderLevelNav(document.getElementById("nav"), lvl.path, lang);
+    renderLevelHeader(document.getElementById("header"), lvl, lang);
+
+    const params = new URLSearchParams(location.search);
+    const q = params.get("q") || "";
+
+    document.getElementById("langInput").value = lang;
+    document.getElementById("qInput").placeholder = ui.comment_placeholder;
+    document.getElementById("qInput").value = q;
+    document.getElementById("submitBtn").textContent = ui.btn_post;
+
+    // --- VULNERABLE: only the literal word "script" is stripped (once,
+    //     case-insensitively). Anything else - including event handlers
+    //     on non-script tags - passes straight through. ---
+    const filtered = q.replace(/script/gi, "");
+    document.write(
+      '<div class="result-box">' + ui.comment_preview + ' ' + filtered + '</div>'
+    );
+
+    const solved = /on\w+\s*=/i.test(filtered) && filtered === q;
+    renderSolvedBanner(document.getElementById("solved"), lang, solved);
+    renderFooter(document.getElementById("footer"), lang);
+  </script>
+</body>
+</html>

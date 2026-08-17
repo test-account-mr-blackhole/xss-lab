@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <title>Level 6</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <div id="nav"></div>
+    <div id="header"></div>
+
+    <form id="searchForm">
+      <input type="hidden" id="langInput" name="lang">
+      <input type="text" id="qInput" name="q">
+      <button type="submit" id="submitBtn"></button>
+    </form>
+
+    <!-- The vulnerable inline <script> block, containing q as a JS string
+         literal, is written here via document.write. document.write is used
+         (rather than innerHTML) specifically because its <script> content
+         actually executes, just like a server-rendered page would. -->
+
+    <div id="solved"></div>
+    <div id="footer"></div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const lang = getLang();
+    applyDirection(lang);
+    const ui = t(lang);
+    const lvl = LEVELS[5];
+    document.title = lvl.title[lang];
+
+    renderLevelNav(document.getElementById("nav"), lvl.path, lang);
+    renderLevelHeader(document.getElementById("header"), lvl, lang);
+
+    const params = new URLSearchParams(location.search);
+    const q = params.get("q") || "";
+
+    document.getElementById("langInput").value = lang;
+    document.getElementById("qInput").placeholder = ui.search_placeholder;
+    document.getElementById("submitBtn").textContent = ui.btn_search;
+
+    // Only the literal "<script" is stripped from what's shown in the input
+    // field itself - it does NOT protect the JS-string sink below.
+    const safeForHtml = q.replace(/<\s*script/gi, "");
+    document.getElementById("qInput").value = safeForHtml;
+
+    // --- VULNERABLE: q is dropped straight into a JS string literal inside
+    //     a real <script> tag. Closing the string (", or ';) lets an
+    //     attacker run arbitrary JS without ever writing a new <script> tag. ---
+    document.write(
+      '<script>' +
+        'var query = "' + safeForHtml + '";' +
+        'console.log("Search term was:", query);' +
+      '<\/script>'
+    );
+
+    const solved = (q.includes('";') || q.includes("';")) && q.includes("alert(");
+    renderSolvedBanner(document.getElementById("solved"), lang, solved);
+    renderFooter(document.getElementById("footer"), lang);
+  </script>
+</body>
+</html>

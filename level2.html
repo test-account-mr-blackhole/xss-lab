@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <title>Level 2</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <div id="nav"></div>
+    <div id="header"></div>
+
+    <!-- The whole form (including the vulnerable attribute) is written via
+         document.write so a broken-out payload becomes real, parsed HTML. -->
+
+    <div id="solved"></div>
+    <div id="footer"></div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const lang = getLang();
+    applyDirection(lang);
+    const ui = t(lang);
+    const lvl = LEVELS[1];
+    document.title = lvl.title[lang];
+
+    renderLevelNav(document.getElementById("nav"), lvl.path, lang);
+    renderLevelHeader(document.getElementById("header"), lvl, lang);
+
+    const params = new URLSearchParams(location.search);
+    const q = params.get("q") || "";
+
+    // --- VULNERABLE: q is dropped straight into an attribute value,
+    //     quotes are not encoded so an attacker can close the attribute
+    //     and add a new one (e.g. an event handler). ---
+    document.write(
+      '<form>' +
+        '<input type="hidden" name="lang" value="' + lang + '">' +
+        '<input type="text" name="q" placeholder="' + ui.name_placeholder + '" value="' + q + '">' +
+        '<button type="submit">' + ui.btn_update + '</button>' +
+      '</form>'
+    );
+
+    const lowered = q.toLowerCase();
+    const solved =
+      q.includes('"') &&
+      (lowered.includes("onmouseover") || lowered.includes("onfocus") || lowered.includes("autofocus"));
+    renderSolvedBanner(document.getElementById("solved"), lang, solved);
+    renderFooter(document.getElementById("footer"), lang);
+  </script>
+</body>
+</html>
